@@ -90,39 +90,139 @@ const iconAssets = computed(() => output.assets.filter(asset => asset.name !== '
   </section>
 </template>
 
-<style scoped>
-.notice--mask { background: #fff3dc; color: #785111; }
-.favicon-files {
-  margin: 0; padding: 0; list-style: none; overflow: hidden;
-  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+<style lang="scss" scoped>
+.notice--mask {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
-.favicon-file {
-  display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 13px; align-items: center;
-  min-height: 58px; padding: 7px 14px; border-bottom: 1px solid var(--color-border);
-}
-.favicon-file:last-child { border-bottom: 0; }
-.favicon-file__thumb {
-  display: flex; align-items: center; justify-content: center; width: 82px; height: 44px;
-  overflow: hidden; border-radius: 6px;
-  background: repeating-conic-gradient(#dce2dc 0 25%, #f3f5f3 0 50%) 0 / 12px 12px;
-}
-.favicon-file__thumb img { display: block; width: 38px; height: 38px; object-fit: contain; }
-.favicon-file__thumb--preview img { width: 82px; height: 44px; }
-.favicon-file__info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.favicon-file__info a { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; text-underline-offset: 2px; }
-.favicon-file__info span, .favicon-file__size { color: var(--color-muted); font-size: 12px; overflow-wrap: anywhere; }
-.favicon-file__size { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.favicon-file__action { color: var(--color-accent); font-size: 12px; white-space: nowrap; padding: 4px 0; }
-.favicon-manifest { margin-top: 16px; padding: 16px; background: white; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
-.favicon-manifest summary { cursor: pointer; font-weight: 600; }
-.favicon-manifest pre { overflow: auto; font-size: 13px; }
 
-@media (max-width: 720px) {
-  .favicon-file { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 9px; padding: 7px 10px; }
-  .favicon-file__thumb { width: 64px; height: 38px; }
-  .favicon-file__thumb img { width: 34px; height: 34px; }
-  .favicon-file__thumb--preview img { width: 64px; height: 38px; }
-  .favicon-file:has(.favicon-file__action) { grid-template-columns: 64px minmax(0, 1fr); }
-  .favicon-file__action { grid-column: 2; justify-self: start; }
+.favicon-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.favicon-file {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  gap: 13px;
+  align-items: center;
+  min-height: 58px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--color-border);
+
+  @include md {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 7px 10px;
+  }
+}
+
+.favicon-file:last-child {
+  border-bottom: 0;
+}
+
+.favicon-file__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: repeating-conic-gradient(#dce2dc 0 25%, #f3f5f3 0 50%) 0 / 12px 12px;
+
+  @include md {
+    width: 64px;
+    height: 38px;
+  }
+}
+
+.favicon-file__thumb img {
+  display: block;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+
+  @include md {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.favicon-file__thumb--preview img {
+  width: 82px;
+  height: 44px;
+
+  @include md {
+    width: 64px;
+    height: 38px;
+  }
+}
+
+.favicon-file__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.favicon-file__info a {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-underline-offset: 2px;
+}
+
+.favicon-file__info span,
+.favicon-file__size {
+  color: var(--color-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.favicon-file__size {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.favicon-file__action {
+  color: var(--color-accent);
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 4px 0;
+
+  @include md {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.favicon-manifest {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.favicon-manifest summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.favicon-manifest pre {
+  overflow: auto;
+  font-size: 13px;
+}
+
+@include md {
+  .favicon-file:has(.favicon-file__action) {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
 }
 </style>

@@ -78,29 +78,92 @@ function selectedFile(event: Event) {
   </form>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .favicon-form {
-  max-width: 680px; padding: 24px; display: flex; flex-direction: column; gap: 22px;
-  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
-}
-.favicon-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.favicon-field__label { font-size: 15px; font-weight: 650; }
-.favicon-field__optional { color: var(--color-muted); font-size: 12px; font-weight: 400; margin-left: 5px; }
-.favicon-field__hint { color: var(--color-muted); font-size: 13px; line-height: 1.4; }
-.favicon-field input[type="file"], .favicon-field input[type="text"] {
-  width: 100%; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm);
-  padding: 10px 12px; background: var(--color-bg); color: var(--color-text); font-size: 14px;
-}
-.favicon-field input:disabled { opacity: .55; }
-.favicon-field input[type="file"]::file-selector-button {
-  margin-right: 10px; border: 0; padding: 8px 11px; border-radius: 6px;
-  background: var(--color-accent-light); color: var(--color-accent); font: inherit; font-weight: 600; cursor: pointer;
-}
-.favicon-checkbox { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-.favicon-checkbox input { width: 17px; height: 17px; accent-color: var(--color-accent); margin: 0; }
-.favicon-form .notice { margin: 0; }
+  max-width: 680px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 
-@media (max-width: 720px) {
-  .favicon-form { padding: 16px; gap: 18px; }
+  @include md {
+    padding: 16px;
+    gap: 18px;
+  }
+}
+
+.favicon-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.favicon-field__label {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.favicon-field__optional {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 5px;
+}
+
+.favicon-field__hint {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.favicon-field input[type='file'],
+.favicon-field input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.favicon-field input:disabled {
+  opacity: 0.55;
+}
+
+.favicon-field input[type='file']::file-selector-button {
+  margin-right: 10px;
+  border: 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-xs);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.favicon-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.favicon-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--color-accent);
+  margin: 0;
+}
+
+.favicon-form .notice {
+  margin: 0;
 }
 </style>

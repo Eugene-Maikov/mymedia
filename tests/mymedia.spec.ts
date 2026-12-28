@@ -243,3 +243,24 @@ test('all invalid input reports errors without downloading an empty archive', as
   await expect(page.getByText('Нет готовых файлов для ZIP.')).toBeVisible()
   await expect(page.locator('.archive__link')).toHaveCount(0)
 })
+
+test('shared md breakpoint switches layout at 768px', async ({ page }) => {
+  for (const route of ['/', '/favicon']) {
+    await page.goto(route)
+    const workspace = page.locator('.workspace')
+    const nav = page.locator('.site-nav')
+
+    await page.setViewportSize({ width: 768, height: 900 })
+    await expect(workspace).toHaveCSS('padding-left', '28px')
+    await expect(nav).toHaveCSS('grid-row-start', 'auto')
+
+    await page.setViewportSize({ width: 767, height: 900 })
+    await expect(workspace).toHaveCSS('padding-left', '16px')
+    await expect(nav).toHaveCSS('grid-row-start', '2')
+
+    for (const width of [320, 390, 640, 767, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+    }
+  }
+})

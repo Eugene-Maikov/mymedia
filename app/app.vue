@@ -9,5 +9,3 @@
     <NuxtPage :keepalive="{ max: 2 }" />
   </div>
 </template>
-
-<style src="./assets/css/main.css"></style>

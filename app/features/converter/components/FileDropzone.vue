@@ -85,27 +85,98 @@ function onDrop(event: DragEvent) {
   </div>
 </template>
 
-<style scoped>
-.dropzone { background: var(--color-surface); border: 1.5px dashed #b4c5b9; border-radius: var(--radius-lg); transition: background .16s, border-color .16s; }
-.dropzone:not(.dropzone--busy):hover,
-.dropzone--dragging { border-color: var(--color-accent); background: var(--color-accent-light); }
-.dropzone--busy { opacity: .68; }
-.dropzone__control {
-  border: 0; background: transparent; width: 100%; min-height: 230px; color: var(--color-text);
-  border-radius: inherit; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 9px; padding: 30px 20px; cursor: pointer; text-align: center;
+<style lang="scss" scoped>
+.dropzone {
+  background: var(--color-surface);
+  border: 1.5px dashed #b4c5b9;
+  border-radius: var(--radius-lg);
+  transition:
+    background 0.16s,
+    border-color 0.16s;
 }
-.dropzone__icon { display: grid; place-items: center; width: 58px; height: 58px; background: var(--color-accent-light); color: var(--color-accent); border-radius: var(--radius-md); margin-bottom: 7px; }
-.dropzone__title { font-weight: 650; font-size: 18px; }
-.dropzone__action { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
-.dropzone__hint { color: var(--color-muted); font-size: 13px; margin-top: 4px; }
-.dropzone--compact .dropzone__control { min-height: 125px; padding: 16px 20px; gap: 5px; }
-.dropzone--compact .dropzone__icon { width: 36px; height: 36px; border-radius: var(--radius-sm); margin-bottom: 2px; }
-.dropzone--compact .dropzone__icon svg { width: 22px; height: 22px; }
-.dropzone--compact .dropzone__title { font-size: 16px; }
-.dropzone--compact .dropzone__action { font-size: 14px; }
 
-@media (max-width: 720px) {
-  .dropzone__control { min-height: 205px; }
+.dropzone:not(.dropzone--busy):hover,
+.dropzone--dragging {
+  border-color: var(--color-accent);
+  background: var(--color-accent-light);
+}
+
+.dropzone--busy {
+  opacity: 0.68;
+}
+
+.dropzone__control {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: 230px;
+  color: var(--color-text);
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 30px 20px;
+  cursor: pointer;
+  text-align: center;
+
+  @include md {
+    min-height: 205px;
+  }
+}
+
+.dropzone__icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  border-radius: var(--radius-md);
+  margin-bottom: 7px;
+}
+
+.dropzone__title {
+  font-weight: 650;
+  font-size: 18px;
+}
+
+.dropzone__action {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dropzone__hint {
+  color: var(--color-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.dropzone--compact .dropzone__control {
+  min-height: 125px;
+  padding: 16px 20px;
+  gap: 5px;
+}
+
+.dropzone--compact .dropzone__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 2px;
+}
+
+.dropzone--compact .dropzone__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dropzone--compact .dropzone__title {
+  font-size: 16px;
+}
+
+.dropzone--compact .dropzone__action {
+  font-size: 14px;
 }
 </style>
