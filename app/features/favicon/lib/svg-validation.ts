@@ -1,4 +1,6 @@
-const SVG_NS = 'http://www.w3.org/2000/svg'
+import DOMPurify from 'dompurify'
+
+export const SVG_NS = 'http://www.w3.org/2000/svg'
 const XLINK_NS = 'http://www.w3.org/1999/xlink'
 const XML_NS = 'http://www.w3.org/XML/1998/namespace'
 const XMLNS_NS = 'http://www.w3.org/2000/xmlns/'
@@ -10,7 +12,6 @@ const allowedTags = new Set(`svg g defs path rect circle ellipse line polygon po
   feDropShadow feFlood feGaussianBlur feMerge feMergeNode feMorphology feOffset
   fePointLight feSpecularLighting feSpotLight feTile feTurbulence`.split(/\s+/))
 
-const graphics = 'path,rect,circle,ellipse,line,polygon,polyline,use'
 const presentation = new Set(`fill fill-opacity fill-rule stroke stroke-width stroke-opacity
   stroke-linecap stroke-linejoin stroke-miterlimit stroke-dasharray stroke-dashoffset
   opacity color display visibility clip-path clip-rule mask filter stop-color stop-opacity
@@ -65,7 +66,7 @@ function cleanStyleSheet(source: string): string {
   const sheet = new CSSStyleSheet()
   sheet.replaceSync(source)
   function rules(list: CSSRuleList): string {
-    return Array.from(list).map(rule => {
+    return Array.from(list).map((rule) => {
       if (rule instanceof CSSStyleRule) return `${rule.selectorText}{${cleanDeclarations(rule.style)}}`
       if (rule instanceof CSSMediaRule) {
         const condition = rule.conditionText.replace(/\s+/g, '').toLowerCase()
@@ -113,7 +114,7 @@ export function parseStaticSvg(source: string): StaticSvg {
       }
       if (attr.namespaceURI === XML_NS && name === 'space') continue
       if (attr.namespaceURI && !(attr.namespaceURI === XLINK_NS && name === 'href')) invalid('Неподдерживаемый атрибут SVG.')
-      if (name === 'data-name' || name === 'data-mymedia-dark-fill' || name === 'data-mymedia-dark-stroke') {
+      if (name === 'data-name' || name === 'data-mymedia-dark-fill' || name === 'data-mymedia-dark-stroke' || name === 'data-mymedia-theme-root') {
         el.removeAttributeNode(attr)
         continue
       }
@@ -122,9 +123,17 @@ export function parseStaticSvg(source: string): StaticSvg {
         continue
       }
       if (name === 'style') {
-        checkCssValue(attr.value)
         const temp = document.createElement('span').style
         temp.cssText = attr.value
+        const generatedFilter = temp.getPropertyValue('filter').match(/^var\(--mymedia-variant-filter,\s*(.+)\)$/)
+        // The generated variant uses one reserved variable; restore its safe light fallback.
+        if (el === root && generatedFilter?.[1]) {
+          checkCssValue(generatedFilter[1])
+          temp.setProperty('filter', generatedFilter[1], temp.getPropertyPriority('filter'))
+        }
+        else {
+          checkCssValue(attr.value)
+        }
         el.setAttribute('style', cleanDeclarations(temp))
         continue
       }
@@ -140,69 +149,29 @@ export function parseStaticSvg(source: string): StaticSvg {
 
   const box = root.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number)
   if (box && (box.length !== 4 || !box.every(Number.isFinite) || box[2]! <= 0 || box[3]! <= 0)) invalid('Некорректный viewBox SVG.')
-  const width = positiveLength(root.getAttribute('width')) ?? box?.[2]
-  const height = positiveLength(root.getAttribute('height')) ?? box?.[3]
+  const explicitWidth = positiveLength(root.getAttribute('width'))
+  const explicitHeight = positiveLength(root.getAttribute('height'))
+  const width = explicitWidth ?? (explicitHeight && box ? explicitHeight * box[2]! / box[3]! : box?.[2])
+  const height = explicitHeight ?? (explicitWidth && box ? explicitWidth * box[3]! / box[2]! : box?.[3])
   if (!width || !height) invalid('SVG должен иметь viewBox или числовые width и height.')
   if (!box) root.setAttribute('viewBox', `0 0 ${width} ${height}`)
   root.setAttribute('width', String(width))
   root.setAttribute('height', String(height))
+  // A maintained sanitizer is a second line of defense, not a substitute for
+  // the explicit static SVG / local-only resource policy above.
+  const purifier = DOMPurify(window)
+  purifier.sanitize(root, {
+    IN_PLACE: true,
+    USE_PROFILES: { svg: true, svgFilters: true },
+    ADD_TAGS: Array.from(allowedTags),
+    ADD_ATTR: [...allowedAttrs, ...presentation, 'xmlns', 'xmlns:xlink', 'xml:space', 'xlink:href'],
+    ALLOW_DATA_ATTR: false,
+    FORBID_TAGS: ['script', 'foreignObject', 'image', 'animate', 'set'],
+    KEEP_CONTENT: false,
+  })
   return { root: root as unknown as SVGSVGElement, width, height }
 }
 
 export function serializeSvg(root: Element): string {
   return new XMLSerializer().serializeToString(root)
-}
-
-function visiblePaint(value: string): boolean {
-  return !!value && value !== 'none' && value !== 'transparent' && !/^rgba\([^)]*,\s*0\)$/.test(value)
-}
-
-export function themedFavicon(svg: StaticSvg): Blob {
-  const host = document.createElement('div')
-  host.style.cssText = 'position:fixed;left:-100000px;top:0;visibility:hidden;pointer-events:none;'
-  const shadow = host.attachShadow({ mode: 'closed' })
-  const live = document.importNode(svg.root, true)
-  shadow.append(live)
-  document.body.append(host)
-  const output = svg.root.cloneNode(true) as SVGSVGElement
-
-  try {
-    const liveShapes = Array.from(live.querySelectorAll(graphics))
-    const outputShapes = Array.from(output.querySelectorAll(graphics))
-    liveShapes.forEach((shape, index) => {
-      if (shape.closest('clipPath,mask,pattern,filter')) return
-      const target = outputShapes[index]
-      if (!target) return
-      const style = getComputedStyle(shape)
-      if (visiblePaint(style.fill)) target.setAttribute('data-mymedia-dark-fill', '')
-      if (visiblePaint(style.stroke)) target.setAttribute('data-mymedia-dark-stroke', '')
-    })
-  } finally {
-    host.remove()
-  }
-
-  const style = output.ownerDocument.createElementNS(SVG_NS, 'style')
-  style.textContent = '@media (prefers-color-scheme:dark){[data-mymedia-dark-fill]{fill:#fff!important}[data-mymedia-dark-stroke]{stroke:#fff!important}}'
-  output.prepend(style)
-  return new Blob([serializeSvg(output)], { type: 'image/svg+xml' })
-}
-
-export function maskSvg(svg: StaticSvg): StaticSvg {
-  const root = svg.root.cloneNode(true) as SVGSVGElement
-  const doc = root.ownerDocument
-  let id = 'faviconBlack'
-  while (root.id === id || Array.from(root.querySelectorAll('[id]')).some(el => el.id === id)) id += '_'
-  const defs = doc.createElementNS(SVG_NS, 'defs')
-  const filter = doc.createElementNS(SVG_NS, 'filter')
-  filter.setAttribute('id', id)
-  filter.setAttribute('color-interpolation-filters', 'sRGB')
-  const matrix = doc.createElementNS(SVG_NS, 'feColorMatrix')
-  matrix.setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')
-  filter.append(matrix)
-  defs.append(filter)
-  const group = doc.createElementNS(SVG_NS, 'g')
-  group.setAttribute('filter', `url(#${id})`)
-  while (root.firstChild) group.append(root.firstChild)
-  root.append(defs, group)
-  return { ...svg, root }
 }

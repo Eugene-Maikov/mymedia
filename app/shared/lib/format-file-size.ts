@@ -10,7 +10,7 @@ export function formatFileSize(bytes: number): string {
     unit++
   }
 
-  return `${numberFormat.format(value)} ${units[unit]}`
+  return `${numberFormat.format(value)}\u00a0${units[unit]}`
 }
 
 export function formatSavings(savings: number): string {
