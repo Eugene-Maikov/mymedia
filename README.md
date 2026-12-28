@@ -1,75 +1,24 @@
-# Nuxt Minimal Starter
+# MyMedia
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Локальная веб-мастерская для медиафайлов на Nuxt 4, Vue 3 и TypeScript. Файлы обрабатываются в браузере и не отправляются на сервер.
 
-## Setup
+## Модули
 
-Make sure to install dependencies:
+- **Конвертер** (`/`): пакетный JPG/PNG → WebP (качество 0.75), сохранение разрешения и прозрачности, прогресс, автоматическое скачивание ZIP.
+- **Favicon** (`/favicon`): SVG-знак и опциональный SVG-логотип для preview; чекбокс использования знака для preview; название сайта для manifest.json может оставаться пустым. Комплект из 12 файлов, ICO, SVG с тёмной темой, Apple Touch, maskable, manifest.json, preview 1200×630. Контрастный фон выбирается автоматически; фон preview можно изменить. SVG должен быть статическим и автономным, текст — в кривых.
 
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
+## Запуск
 
 ```bash
-# npm
+npm ci
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
 ## Production
 
-Build the application for production:
-
 ```bash
-# npm
 npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
 npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+ZIP упаковывается на клиенте через zip.js. Папка сохранения определяется настройками браузера.

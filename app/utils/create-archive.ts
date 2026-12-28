@@ -3,10 +3,10 @@ export interface ArchiveEntry {
   blob: Blob
 }
 
-export async function createWebpArchive(entries: ArchiveEntry[]): Promise<Blob> {
+export async function createArchive(entries: ArchiveEntry[]): Promise<Blob> {
   const { BlobReader, BlobWriter, ZipWriter } = await import('@zip.js/zip.js')
 
-  // WebP is already compressed; ZIP just stores the bytes.
+  // Image assets are already compressed; ZIP just stores the bytes.
   const writer = new ZipWriter(new BlobWriter('application/zip'), {
     level: 0,
     useWebWorkers: false,

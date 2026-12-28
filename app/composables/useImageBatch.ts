@@ -1,5 +1,5 @@
 import { convertToWebp } from '../utils/convert-to-webp'
-import { createWebpArchive, getArchiveName } from '../utils/create-webp-archive'
+import { createArchive, getArchiveName } from '../utils/create-archive'
 
 type ImageStatus = 'pending' | 'processing' | 'done' | 'error'
 
@@ -67,7 +67,7 @@ export function useImageBatch() {
     archiveError.value = ''
 
     try {
-      const blob = await createWebpArchive(entries)
+      const blob = await createArchive(entries)
       if (disposed) return
 
       archive.value = {
