@@ -13,8 +13,8 @@ async function isSupportedImage(source: Blob): Promise<boolean> {
   return isJpeg || isPng
 }
 
-// Temporary baseline for comparing quality and size with other encoders.
-export async function convertToWebp(source: Blob, quality = 0.85): Promise<WebpResult> {
+// Default quality selected after visual comparison of 75, 85 and 95.
+export async function convertToWebp(source: Blob, quality = 0.75): Promise<WebpResult> {
   if (!(await isSupportedImage(source))) {
     throw new Error('Поддерживаются только JPG и PNG.')
   }

@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import { convertToWebp } from './utils/convert-to-webp'
 
-const processing = ref(false)
-const error = ref('')
-const result = ref<{
+interface ConversionResult {
   name: string
   originalSize: number
   outputSize: number
   width: number
   height: number
+  savings: number
+  durationMs: number
   url: string
-} | null>(null)
+}
+
+const processing = ref(false)
+const error = ref('')
+const result = ref<ConversionResult | null>(null)
+let disposed = false
 
 function resetResult() {
   if (result.value) URL.revokeObjectURL(result.value.url)
@@ -28,13 +33,20 @@ async function handleFile(event: Event) {
   processing.value = true
 
   try {
+    const startedAt = performance.now()
     const converted = await convertToWebp(file)
+    const durationMs = performance.now() - startedAt
+
+    if (disposed) return
+
     result.value = {
       name: `${file.name.replace(/\.[^.]+$/, '')}.webp`,
       originalSize: file.size,
       outputSize: converted.blob.size,
       width: converted.width,
       height: converted.height,
+      savings: (1 - converted.blob.size / file.size) * 100,
+      durationMs,
       url: URL.createObjectURL(converted.blob),
     }
   } catch (cause) {
@@ -44,12 +56,10 @@ async function handleFile(event: Event) {
   }
 }
 
-const savings = computed(() => {
-  if (!result.value) return 0
-  return (1 - result.value.outputSize / result.value.originalSize) * 100
+onBeforeUnmount(() => {
+  disposed = true
+  resetResult()
 })
-
-onBeforeUnmount(resetResult)
 </script>
 
 <template>
@@ -67,7 +77,8 @@ onBeforeUnmount(resetResult)
       <p>{{ result.name }}</p>
       <p>Разрешение: {{ result.width }} × {{ result.height }}</p>
       <p>До: {{ result.originalSize }} Б · После: {{ result.outputSize }} Б</p>
-      <p>{{ savings >= 0 ? 'Экономия' : 'Увеличение' }}: {{ Math.abs(savings).toFixed(1) }}%</p>
+      <p>{{ result.savings >= 0 ? 'Экономия' : 'Увеличение' }}: {{ Math.abs(result.savings).toFixed(1) }}%</p>
+      <p>Время: {{ result.durationMs.toFixed(0) }} мс</p>
       <a :href="result.url" :download="result.name">Скачать WebP</a>
     </section>
   </main>
