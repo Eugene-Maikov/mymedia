@@ -15,8 +15,6 @@ function selectedFile(event: Event) {
     @submit.prevent="emit('generate')"
   >
     <label class="favicon-field">
-      <span class="favicon-field__label">Фавикон <span class="negative">*</span></span>
-      <span class="favicon-field__hint">SVG-знак, желательно квадратный. Прозрачный фон предпочтителен для маски.</span>
       <input
         type="file"
         accept=".svg,image/svg+xml"
@@ -39,7 +37,6 @@ function selectedFile(event: Event) {
         >
         Использовать фавикон для preview
       </label>
-      <span class="favicon-field__hint">Отдельный SVG-логотип, если нужен полный знак с надписью.</span>
       <input
         id="preview-logo"
         type="file"
@@ -52,7 +49,6 @@ function selectedFile(event: Event) {
 
     <label class="favicon-field">
       <span class="favicon-field__label">Название автосалона <span class="favicon-field__optional">необязательно</span></span>
-      <span class="favicon-field__hint">Поле name в manifest.json. Можно оставить пустым.</span>
       <input
         v-model="dealerName"
         type="text"
@@ -112,12 +108,6 @@ function selectedFile(event: Event) {
   font-size: 12px;
   font-weight: 400;
   margin-left: 5px;
-}
-
-.favicon-field__hint {
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.4;
 }
 
 .favicon-field input[type='file'],

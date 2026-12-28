@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ tag: string, title: string, description: string }>()
+defineProps<{ tag: string, title: string }>()
 </script>
 
 <template>
@@ -8,7 +8,6 @@ defineProps<{ tag: string, title: string, description: string }>()
       {{ tag }}
     </div>
     <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
   </section>
 </template>
 

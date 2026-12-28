@@ -15,7 +15,6 @@ onMounted(() => {
     <PageIntro
       tag="Конвертация изображений"
       title="JPG и PNG в WebP"
-      description="Меньше вес, то же разрешение. Просто добавьте файлы, ZIP с готовыми изображениями скачается автоматически."
     />
     <FileDropzone
       :busy="!mounted || view.busy"
