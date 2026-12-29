@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FileDropzone from './FileDropzone.vue'
+import FileDropzone from '../../../shared/components/FileDropzone.vue'
 import BatchResults from './BatchResults.vue'
 import { useWebpBatch } from '../composables/useWebpBatch'
 

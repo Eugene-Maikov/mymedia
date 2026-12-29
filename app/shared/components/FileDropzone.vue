@@ -1,5 +1,8 @@
 <script setup lang="ts">
-const props = defineProps<{ busy: boolean, compact: boolean }>()
+const props = withDefaults(defineProps<{ busy: boolean, compact: boolean, accept?: string, hint?: string }>(), {
+  accept: 'image/jpeg,image/png,.jpg,.jpeg,.png',
+  hint: 'JPG, JPEG и PNG · можно сразу несколько',
+})
 const emit = defineEmits<{ files: [files: File[]] }>()
 const input = ref<HTMLInputElement | null>(null)
 const dragDepth = ref(0)
@@ -43,7 +46,7 @@ function onDrop(event: DragEvent) {
     <input
       ref="input"
       type="file"
-      accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+      :accept="accept"
       multiple
       hidden
       :disabled="busy"
@@ -80,7 +83,7 @@ function onDrop(event: DragEvent) {
       <span
         v-if="!compact"
         class="dropzone__hint"
-      >JPG, JPEG и PNG · можно сразу несколько</span>
+      >{{ hint }}</span>
     </button>
   </div>
 </template>

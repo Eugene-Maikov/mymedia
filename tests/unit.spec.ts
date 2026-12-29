@@ -6,6 +6,8 @@ import { createManifest, ICON_SPECS } from '../app/features/favicon/lib/favicon-
 import { formatFileSize, formatSavings } from '../app/shared/lib/format-file-size'
 import { fitVideoDimensions, createVideoPlan } from '../app/features/video/lib/video-plan'
 import { createVideoSettings } from '../app/features/video/lib/presets'
+import { fitImageDimensions, detectImageMime } from '../app/features/resize/lib/resize-plan'
+import { uniqueFileNames } from '../app/shared/lib/file-names'
 import { parseVideoMetadata } from '../app/features/video/lib/video-metadata'
 
 test('output names are flat and unique, including numeric and Unicode collisions', () => {
@@ -79,4 +81,25 @@ test('video metadata respects display rotation and duration fallback', () => {
   expect(gif.steps).toHaveLength(2)
   expect(gif.expectedDuration).toBe(2)
   expect(gif.steps[0]?.args.slice(0, 5)).toEqual(['-ss', '1', '-t', '2', '-i'])
+})
+
+test('resize respects chosen edge, proportions, no upscaling and validates dimensions', () => {
+  expect(fitImageDimensions(4000, 3000, { mode: 'longest', pixels: 1920 })).toEqual({ width: 1920, height: 1440 })
+  expect(fitImageDimensions(3000, 4000, { mode: 'width', pixels: 1920 })).toEqual({ width: 1920, height: 2560 })
+  expect(fitImageDimensions(3000, 4000, { mode: 'height', pixels: 1920 })).toEqual({ width: 1440, height: 1920 })
+  expect(fitImageDimensions(80, 40, { mode: 'longest', pixels: 1920 })).toEqual({ width: 80, height: 40 })
+  expect(fitImageDimensions(10000, 1, { mode: 'width', pixels: 1 })).toEqual({ width: 1, height: 1 })
+  expect(() => fitImageDimensions(10, 10, { mode: 'longest', pixels: 0 })).toThrow()
+  expect(uniqueFileNames(['a.jpg', 'A.jpg', 'a-2.jpg', 'a.png', 'a/b.png'])).toEqual(['a.jpg', 'A-2.jpg', 'a-2-2.jpg', 'a.png', 'a_b.png'])
+})
+
+test('resize rejects animated or unsupported inputs', async () => {
+  const webp = new Uint8Array(30)
+  webp.set(new TextEncoder().encode('RIFF'), 0)
+  webp.set(new TextEncoder().encode('WEBPVP8X'), 8)
+  webp[20] = 2
+  await expect(detectImageMime(new Blob([webp]))).rejects.toThrow('WebP')
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 8, 97, 99, 84, 76])
+  await expect(detectImageMime(new Blob([png]))).rejects.toThrow('PNG')
+  await expect(detectImageMime(new Blob(['bad']))).rejects.toThrow()
 })

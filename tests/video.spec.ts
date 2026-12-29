@@ -54,7 +54,7 @@ test('all seven video presets export real files; core is lazy and mute preserves
     if (/ffmpeg-core.*\.wasm(?:\?|$)/.test(request.url())) wasm.push(request.url())
   })
   await page.goto('/')
-  await page.getByRole('link', { name: 'Video', exact: true }).click()
+  await page.getByRole('link', { name: 'Видео', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Video Optimizer' })).toBeVisible()
   expect(wasm).toEqual([])
   await selectFixture(page)
@@ -109,7 +109,7 @@ test('all seven video presets export real files; core is lazy and mute preserves
     expect(poster.bytes.subarray(8, 12).toString()).toBe('WEBP')
     expect(await probe(verifier, 'poster.webp', poster.bytes)).toMatchObject({ width: 320, height: 180, videoCodec: 'webp' })
     await page.getByRole('link', { name: 'Favicon', exact: true }).click()
-    await page.getByRole('link', { name: 'Video', exact: true }).click()
+    await page.getByRole('link', { name: 'Видео', exact: true }).click()
     await expect(page.getByRole('link', { name: 'Скачать файл' })).toBeVisible()
     for (const width of [320, 390, 767, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 })

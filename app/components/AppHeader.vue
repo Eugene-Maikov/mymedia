@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const modules = [
   { to: '/', label: 'Конвертер' },
+  { to: '/resize', label: 'Resize' },
   { to: '/favicon', label: 'Favicon' },
   { to: '/video', label: 'Видео' },
 ] as const
@@ -118,6 +119,8 @@ const modules = [
   @include md {
     grid-column: 1 / -1;
     grid-row: 2;
+    flex-wrap: wrap;
+    gap: 3px;
   }
 }
 
@@ -129,6 +132,11 @@ const modules = [
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+
+  @include sm {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
 }
 
 .site-nav__link:hover {
