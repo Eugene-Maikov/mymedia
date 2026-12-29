@@ -1,4 +1,3 @@
-/** Bounded parallelism preserves the input index without spawning a task per file. */
 export async function runQueue<T>(
   items: readonly T[],
   concurrency: number,

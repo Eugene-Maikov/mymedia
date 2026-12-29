@@ -1,4 +1,3 @@
-/** A scope owns its Blob URLs and releases them when it is disposed. */
 export function useObjectUrls() {
   const urls = new Set<string>()
 

@@ -40,7 +40,6 @@ function invalid(message: string): never {
 }
 
 function checkCssValue(value: string) {
-  // Disallow escapes, external URLs, and CSS custom functions that could fetch a resource.
   if (/\\|@|expression\s*\(|(?:image-set|image|src|var|attr)\s*\(/i.test(value)) {
     invalid('SVG должен содержать только автономную статическую графику.')
   }
@@ -70,7 +69,6 @@ function cleanStyleSheet(source: string): string {
       if (rule instanceof CSSStyleRule) return `${rule.selectorText}{${cleanDeclarations(rule.style)}}`
       if (rule instanceof CSSMediaRule) {
         const condition = rule.conditionText.replace(/\s+/g, '').toLowerCase()
-        // Keep the light source for raster output; synthesize the dark favicon separately.
         if (condition === '(prefers-color-scheme:dark)') return ''
         if (condition === '(prefers-color-scheme:light)') return rules(rule.cssRules)
       }
@@ -99,7 +97,6 @@ export function parseStaticSvg(source: string): StaticSvg {
   }
   if (root.namespaceURI !== SVG_NS || doc.querySelector('parsererror')) invalid('Некорректное пространство имён SVG.')
 
-  // Metadata is not used in assets and may contain arbitrary editor XML.
   for (const el of Array.from(root.querySelectorAll('metadata'))) el.remove()
 
   for (const el of [root, ...Array.from(root.querySelectorAll('*'))]) {
@@ -126,7 +123,7 @@ export function parseStaticSvg(source: string): StaticSvg {
         const temp = document.createElement('span').style
         temp.cssText = attr.value
         const generatedFilter = temp.getPropertyValue('filter').match(/^var\(--mymedia-variant-filter,\s*(.+)\)$/)
-        // The generated variant uses one reserved variable; restore its safe light fallback.
+        // Восстанавливаем светлый вариант ранее сгенерированного SVG.
         if (el === root && generatedFilter?.[1]) {
           checkCssValue(generatedFilter[1])
           if (generatedFilter[1] === 'none') temp.removeProperty('filter')
@@ -148,7 +145,6 @@ export function parseStaticSvg(source: string): StaticSvg {
       if (css) el.textContent = css
       else el.remove()
     }
-    // Text in SVG must be outlines; nested instructions cannot become active.
     for (const child of Array.from(el.childNodes)) {
       if (child.nodeType === Node.PROCESSING_INSTRUCTION_NODE) child.remove()
     }
@@ -164,8 +160,7 @@ export function parseStaticSvg(source: string): StaticSvg {
   if (!box) root.setAttribute('viewBox', `0 0 ${width} ${height}`)
   root.setAttribute('width', String(width))
   root.setAttribute('height', String(height))
-  // A maintained sanitizer is a second line of defense, not a substitute for
-  // the explicit static SVG / local-only resource policy above.
+  // DOMPurify дополняет проверку автономности SVG, а не заменяет её.
   const purifier = DOMPurify(window)
   purifier.sanitize(root, {
     IN_PLACE: true,

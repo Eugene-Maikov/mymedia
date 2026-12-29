@@ -15,7 +15,6 @@ interface Slot {
 
 export class WorkerUnavailable extends Error {}
 
-/** One reusable worker per active conversion. runQueue bounds the number of slots. */
 export function createWebpWorkerPool() {
   const slots = new Set<Slot>()
   let nextId = 0

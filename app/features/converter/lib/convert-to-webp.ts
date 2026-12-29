@@ -76,7 +76,6 @@ export function createWebpConverter(mode: 'worker' | 'main' = 'worker') {
         }
 
         const pixels = context.getImageData(0, 0, width, height)
-        // The worker receives the transferred pixels; the canvas need not stay alive.
         releaseCanvas(canvas)
         const data = pixels.data.buffer as ArrayBuffer
         const fallback = await pool.run({ kind: 'pixels', pixels: data, width, height, quality }, [data])

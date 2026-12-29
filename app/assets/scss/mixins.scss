@@ -1,6 +1,5 @@
 @use 'variables' as *;
 
-// Desktop first: below the named breakpoint.
 @mixin sm {
   @media (max-width: $sm - 1px) {
     @content;
@@ -31,7 +30,6 @@
   }
 }
 
-// Mobile first: from the named breakpoint.
 @mixin sm-min {
   @media (min-width: $sm) {
     @content;

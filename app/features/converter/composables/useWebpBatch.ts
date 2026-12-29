@@ -7,12 +7,10 @@ import { useObjectUrls } from '../../../shared/composables/useObjectUrls'
 import { createWebpConverter } from '../lib/convert-to-webp'
 import { createWebpNames, getWebpArchiveName } from '../lib/webp-names'
 
-// Tune only from the reproducible benchmark; keep peak memory bounded.
 export const WEBP_CONCURRENCY = 2
 
 function getConcurrency(): number {
   const device = navigator as Navigator & { deviceMemory?: number }
-  // Prefer a single active image on devices reporting limited CPU or memory.
   return (device.hardwareConcurrency > 0 && device.hardwareConcurrency <= 2)
     || (device.deviceMemory !== undefined && device.deviceMemory <= 4)
     ? 1
@@ -74,7 +72,6 @@ export function useWebpBatch() {
     phase.value = 'archiving'
     archiveError.value = ''
     try {
-      // Completion order may differ from input order under parallel processing.
       const entries = [...outputs.entries()].sort(([a], [b]) => a - b).map(([, entry]) => entry)
       const blob = await createArchive(entries)
       if (controller.signal.aborted) return
@@ -86,7 +83,7 @@ export function useWebpBatch() {
         triggerDownload(value.url, value.name)
       }
       catch {
-        // A manually downloadable archive is already ready.
+        // ZIP уже доступен для ручного скачивания.
       }
     }
     catch (cause) {

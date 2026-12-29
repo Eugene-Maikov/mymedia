@@ -35,7 +35,7 @@ await server.listen()
 const address = server.httpServer.address()
 if (!address || typeof address === 'string') throw new Error('Benchmark server could not start')
 
-/** Browser process RSS is a coarse proxy: includes shared pages, not exact canvas memory. */
+// RSS включает общие страницы памяти и не равен потреблению Canvas.
 async function browserRssMiB() {
   try {
     const { stdout } = await exec('ps', ['-axo', 'pid=,ppid=,rss=,comm='])
@@ -81,7 +81,6 @@ async function measure(concurrency, round) {
         import('/app/shared/lib/run-queue.ts'),
         import('/app/shared/lib/archive.ts'),
       ])
-      // Warm the exact encoder and ZIP implementation before the measured portion.
       const canvas = document.createElement('canvas')
       canvas.width = 8
       canvas.height = 8
@@ -94,7 +93,6 @@ async function measure(concurrency, round) {
       canvas.height = height
       const ctx = canvas.getContext('2d')
       const sources = []
-      // Identical deterministic source pixels for every concurrency level.
       for (let b = 0; b < 2; b++) {
         const image = ctx.createImageData(width, height)
         const data = image.data

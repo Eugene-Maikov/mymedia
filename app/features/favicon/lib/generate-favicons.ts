@@ -20,8 +20,6 @@ function coverage(pixels: Uint8ClampedArray): number {
   return covered / (pixels.length / 4)
 }
 
-// A solid silhouette is safe only when the original mark is single-colored.
-// Two contrasting painted colors may carry essential details inside the same outline.
 function hasMultipleColors(pixels: Uint8ClampedArray): boolean {
   let first: [number, number, number] | undefined
   for (let i = 0; i < pixels.length; i += 4) {
@@ -39,13 +37,9 @@ function paintShapes(root: SVGSVGElement) {
 }
 
 async function prepareMask(original: StaticSvg, opaque: boolean, multicolor: boolean): Promise<{ mask: StaticSvg, warning: string }> {
-  // Match the Expert template for multicolor marks with transparent surroundings.
-  // Preserve the original contrast instead of merging all shapes into one silhouette.
   if (!opaque) return { mask: multicolor ? original : await maskSvg(original), warning: '' }
 
-  // A lone full-canvas first shape is often a background rectangle/path.
-  // Only remove it in the mask copy if rendering proves it covers the canvas
-  // and the remaining mark is both visible and not full-canvas.
+  // Удаляем подложку только после проверки покрытия и оставшегося знака.
   try {
     const root = original.root.cloneNode(true) as SVGSVGElement
     const shapes = paintShapes(root)
@@ -53,7 +47,7 @@ async function prepareMask(original: StaticSvg, opaque: boolean, multicolor: boo
     if (first && shapes.length > 1 && ['rect', 'path'].includes(first.localName)) {
       const isolated = root.cloneNode(true) as SVGSVGElement
       const isolatedShapes = paintShapes(isolated)
-      // Hide shapes rather than removing siblings: CSS child selectors stay valid.
+      // Скрытие вместо удаления сохраняет CSS-селекторы соседних элементов.
       for (const shape of isolatedShapes.slice(1)) (shape as SVGElement).style.setProperty('opacity', '0', 'important')
       if (coverage(await sampleSvg({ ...original, root: isolated })) > 0.95) {
         (first as SVGElement).style.setProperty('opacity', '0', 'important')
@@ -66,7 +60,7 @@ async function prepareMask(original: StaticSvg, opaque: boolean, multicolor: boo
     }
   }
   catch {
-    // Mask inference is optional; it must never stop the rest of the package.
+    // Ошибка выделения маски не должна прерывать генерацию комплекта.
   }
 
   return {
@@ -105,7 +99,6 @@ export async function generateFavicons(favicon: File, preview: File | null, name
   if (!coverPixels.some((v, i) => i % 4 === 3 && v > 32)) throw new Error('Логотип для preview пустой.')
   const previewBackground = chooseBackground(coverPixels)
   const { mask, warning: maskWarning } = await prepareMask(original, opaque, multicolor)
-  // Preserve contrast for opaque and multicolor logos in both themes.
   const faviconSvg = opaque || multicolor ? new Blob([serializeSvg(original.root)], { type: 'image/svg+xml' }) : await themedFavicon(original)
   const entries: ArchiveEntry[] = [
     { name: 'favicon.svg', blob: faviconSvg },
@@ -113,7 +106,6 @@ export async function generateFavicons(favicon: File, preview: File | null, name
     { name: 'mask-icon.svg', blob: new Blob([serializeSvg(mask.root)], { type: 'image/svg+xml' }) },
   ]
 
-  // Match the Expert assets: render at full size, keep the SVG alpha and reuse identical sizes.
   const rendered = new Map<number, Blob>()
   for (const spec of ICON_SPECS) {
     let blob = rendered.get(spec.size)

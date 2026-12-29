@@ -4,7 +4,6 @@ interface IconSpec {
   manifest?: 'any' | 'maskable'
 }
 
-/** Single source of truth for PNG rendering and manifest paths. */
 export const ICON_SPECS: readonly IconSpec[] = [
   { name: 'apple-touch-icon.png', size: 180 },
   { name: 'apple-touch-icon-120x120.png', size: 120 },

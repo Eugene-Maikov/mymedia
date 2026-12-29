@@ -1,11 +1,9 @@
-// Desktop-first breakpoints (same boundaries as expert-template-nuxt4).
 $sm: 640px;
 $md: 768px;
 $lg: 1024px;
 $xl: 1280px;
 $xxl: 1600px;
 
-// Emit global tokens once, not in each scoped component.
 @mixin project-variables {
   :root {
     --color-bg: #f7f7f4;

@@ -189,7 +189,6 @@ test('mixed WebP batch auto downloads one valid archive despite invalid file', a
   }, Array.from(entries.get('same-2.webp')!))
   expect(decoded).toEqual({ width: 300, height: 180, alpha: [0, 128] })
   expect(workers).toBeGreaterThan(0)
-  // Chromium supports native OffscreenCanvas WebP; a WASM fetch here is a regression.
   if (browserName === 'chromium') expect(wasmRequests).toEqual([])
 })
 
@@ -278,7 +277,6 @@ test('multicolor mark preserves details and fills the transparent PNG canvas', a
     document.documentElement.style.colorScheme = 'dark'
   })
 
-  // A colored circle with a light letter must not become a single black or white dot.
   for (const filename of ['favicon.svg', 'mask-icon.svg', ...Object.keys(pngSizes).filter(name => name !== 'preview.png')]) {
     expect((await getPixel(page, filename, 0, 0))[3]).toBe(0)
     expect(await getPixel(page, filename, 50, 50)).toEqual([255, 255, 255, 255])

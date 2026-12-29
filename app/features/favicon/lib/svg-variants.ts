@@ -4,8 +4,6 @@ import { serializeSvg, SVG_NS } from './svg-validation'
 const VARIANT_FILTER = '--mymedia-variant-filter'
 const DARK_PATH_RULE = '@media (prefers-color-scheme:dark){path{fill:#fff}}'
 
-// Use the conventional rule for simple filled paths. A CSS fill override is
-// unsafe for outlines, transparency encoded in the fill, or complex CSS.
 function canUsePathRule(root: SVGSVGElement): boolean {
   const paths = [...root.querySelectorAll('path')]
   if (!paths.length || root.querySelector(':not(path, g, title, desc)')) return false
@@ -22,9 +20,7 @@ function canUsePathRule(root: SVGSVGElement): boolean {
   })
 }
 
-// Resolve an existing root filter in an isolated SVG document only when needed.
-// The sanitizer and local-only SVG policy run before this function. No script
-// can execute in the sandboxed frame, and no SVG is inserted into the app DOM.
+// Проверяем фильтр в изолированном iframe после очистки SVG.
 async function originalRootFilter(svg: StaticSvg): Promise<string> {
   const root = svg.root
   const inline = root.style.getPropertyValue('filter') || root.getAttribute('filter') || ''
@@ -79,8 +75,7 @@ export async function themedFavicon(svg: StaticSvg): Promise<Blob> {
   const base = await originalRootFilter(svg)
   const dark = [base, 'brightness(0) invert(1)'].filter(Boolean).join(' ')
 
-  // Transform the complete rendered picture, not its paths. Alpha, gradients,
-  // CSS selector structure and inline important fills remain intact.
+  // Фильтр сохраняет прозрачные просветы и обводки.
   root.setAttribute('data-mymedia-theme-root', '')
   root.style.setProperty('filter', `var(${VARIANT_FILTER}, ${base || 'none'})`, 'important')
   style.textContent = `@media (prefers-color-scheme:dark){:root{${VARIANT_FILTER}:${dark}!important}}`
@@ -92,7 +87,6 @@ export async function themedFavicon(svg: StaticSvg): Promise<Blob> {
 export async function maskSvg(svg: StaticSvg): Promise<StaticSvg> {
   const root = svg.root.cloneNode(true) as SVGSVGElement
   const base = await originalRootFilter(svg)
-  // Root filter preserves direct-child / inherited CSS. No wrapper changes the tree.
   root.style.setProperty('filter', [base, 'brightness(0)'].filter(Boolean).join(' '), 'important')
   return { ...svg, root }
 }
