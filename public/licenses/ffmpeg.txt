@@ -1,0 +1,44 @@
+MyMedia Video Optimizer - third-party notices
+
+FFmpeg.wasm JavaScript wrapper (@ffmpeg/ffmpeg 0.13.0)
+Copyright (c) 2019 Jerome Wu. MIT license reproduced below.
+
+FFmpeg WebAssembly core (@ffmpeg/core 0.13.0, FFmpeg 9.0.2)
+Copyright (c) 2000-2026 the FFmpeg developers and the respective library authors.
+The distributed core is built with --enable-gpl (including libx264).
+It is distributed under GNU GPL version 2 or, at your option, any later version.
+The license text is available at /licenses/GPL-2.0.txt.
+
+Upstream source release, WebAssembly bindings and build scripts:
+https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.13.0
+https://github.com/ffmpegwasm/ffmpeg.wasm/archive/refs/tags/v0.13.0.tar.gz
+FFmpeg upstream source:
+https://ffmpeg.org/download.html
+https://github.com/FFmpeg/FFmpeg/tree/n9.0.2
+
+The npm core is used unmodified as a separate WebAssembly binary in a worker.
+The upstream source repository contains its build configuration and dependency references.
+The core and wrapper are supplied without warranty.
+
+MIT license for FFmpeg.wasm wrapper:
+MIT License
+
+Copyright (c) 2019 Jerome Wu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

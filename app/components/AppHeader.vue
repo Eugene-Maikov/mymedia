@@ -2,6 +2,7 @@
 const modules = [
   { to: '/', label: 'Конвертер' },
   { to: '/favicon', label: 'Favicon' },
+  { to: '/video', label: 'Видео' },
 ] as const
 </script>
 

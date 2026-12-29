@@ -4,6 +4,9 @@ import { createWebpNames, getWebpArchiveName } from '../app/features/converter/l
 import { WEBP_QUALITY } from '../app/features/converter/lib/convert-to-webp'
 import { createManifest, ICON_SPECS } from '../app/features/favicon/lib/favicon-specs'
 import { formatFileSize, formatSavings } from '../app/shared/lib/format-file-size'
+import { fitVideoDimensions, createVideoPlan } from '../app/features/video/lib/video-plan'
+import { createVideoSettings } from '../app/features/video/lib/presets'
+import { parseVideoMetadata } from '../app/features/video/lib/video-metadata'
 
 test('output names are flat and unique, including numeric and Unicode collisions', () => {
   expect(createWebpNames(['photo.jpg', 'PHOTO.png', 'photo-2.jpg', 'a/b.jpg', 'e\u0301.jpg', 'é.png'])).toEqual([
@@ -48,4 +51,32 @@ test('aborted queue stops before launching subsequent files', async () => {
     controller.abort()
   }, controller.signal)
   expect(started).toEqual([1])
+})
+
+test('video presets preserve original dimensions and fit proportional size without upscaling', () => {
+  expect(fitVideoDimensions(1920, 1080, 0, true)).toEqual({ width: 1920, height: 1080 })
+  expect(fitVideoDimensions(1080, 1920, 1280, true)).toEqual({ width: 720, height: 1280 })
+  expect(fitVideoDimensions(640, 360, 1280, true)).toEqual({ width: 640, height: 360 })
+  expect(createVideoSettings('background')).toMatchObject({ maxSide: 1280, maxFps: 30, mute: true })
+  expect(createVideoSettings('gif')).toMatchObject({ maxSide: 480, duration: 5, gifFps: 10 })
+})
+
+test('video metadata respects display rotation and duration fallback', () => {
+  const meta = parseVideoMetadata(JSON.stringify({
+    streams: [
+      { index: 0, codec_type: 'video', codec_name: 'h264', width: 1920, height: 1080, avg_frame_rate: '0/0', r_frame_rate: '30000/1001', duration: '5', side_data_list: [{ rotation: -90 }] },
+      { index: 1, codec_type: 'audio', codec_name: 'aac' },
+    ],
+    format: { format_name: 'mov,mp4', duration: 'N/A' },
+  }))
+  expect(meta).toMatchObject({ width: 1080, height: 1920, duration: 5, videoCodec: 'h264', audioCodec: 'aac' })
+  expect(meta.fps).toBeCloseTo(29.97, 2)
+  const mute = createVideoPlan('/input/source.mp4', 'portrait.mp4', meta, createVideoSettings('mute'))
+  expect(mute.name).toBe('portrait-no-audio.mp4')
+  expect(mute.steps[0]?.args).toContain('copy')
+  expect(mute.steps[0]?.args).not.toContain('-vf')
+  const gif = createVideoPlan('/input/source.mp4', 'portrait.mp4', meta, { ...createVideoSettings('gif'), start: 1, duration: 2 })
+  expect(gif.steps).toHaveLength(2)
+  expect(gif.expectedDuration).toBe(2)
+  expect(gif.steps[0]?.args.slice(0, 5)).toEqual(['-ss', '1', '-t', '2', '-i'])
 })

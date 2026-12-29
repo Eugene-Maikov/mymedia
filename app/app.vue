@@ -6,6 +6,6 @@
     @drop.prevent
   >
     <AppHeader />
-    <NuxtPage :keepalive="{ max: 2 }" />
+    <NuxtPage :keepalive="{ max: 3 }" />
   </div>
 </template>

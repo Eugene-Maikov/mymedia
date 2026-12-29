@@ -12,8 +12,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'unit', testMatch: '**/unit.spec.ts' },
-    { name: 'chromium', testMatch: '**/mymedia.spec.ts', use: { ...devices['Desktop Chrome'] } },
-    { name: 'webkit', testMatch: '**/mymedia.spec.ts', use: { ...devices['Desktop Safari'] } },
+    { name: 'chromium', testMatch: ['**/mymedia.spec.ts', '**/video.spec.ts'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', testMatch: ['**/mymedia.spec.ts', '**/video.spec.ts'], use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
     command: 'npm run build && node .output/server/index.mjs',

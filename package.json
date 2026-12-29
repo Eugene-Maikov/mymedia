@@ -16,9 +16,13 @@
     "benchmark": "node scripts/benchmark-webp.mjs",
     "test:unit": "playwright test --project=unit",
     "test:webkit": "playwright test --project=webkit",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "test:video": "playwright test tests/video.spec.ts",
+    "fixture:video": "node scripts/create-video-fixture.mjs"
   },
   "dependencies": {
+    "@ffmpeg/core": "0.13.0",
+    "@ffmpeg/ffmpeg": "0.13.0",
     "@jsquash/webp": "1.5.0",
     "@zip.js/zip.js": "2.30.0",
     "dompurify": "3.5.2",
@@ -36,5 +40,10 @@
     "typescript": "5.9.3",
     "vite": "8.4.6",
     "vue-tsc": "3.4.5"
+  },
+  "overrides": {
+    "oxfmt": {
+      "tinypool": "2.1.2"
+    }
   }
 }
