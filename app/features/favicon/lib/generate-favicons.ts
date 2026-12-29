@@ -4,7 +4,7 @@ import { parseStaticSvg, serializeSvg } from './svg-validation'
 import { themedFavicon, maskSvg } from './svg-variants'
 import { renderPng, sampleSvg } from './render-svg'
 import type { Background } from './render-svg'
-import { ICON_BACKGROUND, ICON_SPECS, createManifest } from './favicon-specs'
+import { ICON_SPECS, createManifest } from './favicon-specs'
 import { makeIco } from './ico'
 
 export interface FaviconPackage {
@@ -20,13 +20,28 @@ function coverage(pixels: Uint8ClampedArray): number {
   return covered / (pixels.length / 4)
 }
 
+// A solid silhouette is safe only when the original mark is single-colored.
+// Two contrasting painted colors may carry essential details inside the same outline.
+function hasMultipleColors(pixels: Uint8ClampedArray): boolean {
+  let first: [number, number, number] | undefined
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3]! < 64) continue
+    const color: [number, number, number] = [pixels[i]!, pixels[i + 1]!, pixels[i + 2]!]
+    first ??= color
+    if (color.some((channel, index) => Math.abs(channel - first![index]!) > 32)) return true
+  }
+  return false
+}
+
 function paintShapes(root: SVGSVGElement) {
   return Array.from(root.querySelectorAll('path,rect,circle,ellipse,line,polygon,polyline,use'))
     .filter(shape => !shape.closest('defs,clipPath,mask,pattern,filter,symbol'))
 }
 
-async function prepareMask(original: StaticSvg, opaque: boolean): Promise<{ mask: StaticSvg, warning: string }> {
-  if (!opaque) return { mask: await maskSvg(original), warning: '' }
+async function prepareMask(original: StaticSvg, opaque: boolean, multicolor: boolean): Promise<{ mask: StaticSvg, warning: string }> {
+  // Match the Expert template for multicolor marks with transparent surroundings.
+  // Preserve the original contrast instead of merging all shapes into one silhouette.
+  if (!opaque) return { mask: multicolor ? original : await maskSvg(original), warning: '' }
 
   // A lone full-canvas first shape is often a background rectangle/path.
   // Only remove it in the mask copy if rendering proves it covers the canvas
@@ -85,27 +100,26 @@ export async function generateFavicons(favicon: File, preview: File | null, name
   const sourceCoverage = coverage(pixels)
   if (!sourceCoverage) throw new Error('Фавикон пустой. Выберите видимый SVG-знак.')
   const opaque = sourceCoverage > 0.95
-  // Match svg-favicons defaults: padded icon PNGs always use opaque white.
+  const multicolor = hasMultipleColors(pixels)
   const coverPixels = preview ? await sampleSvg(cover) : pixels
   if (!coverPixels.some((v, i) => i % 4 === 3 && v > 32)) throw new Error('Логотип для preview пустой.')
   const previewBackground = chooseBackground(coverPixels)
-  const { mask, warning: maskWarning } = await prepareMask(original, opaque)
-  // For an opaque logo, preserve its own foreground/background contrast in both themes.
-  const faviconSvg = opaque ? new Blob([serializeSvg(original.root)], { type: 'image/svg+xml' }) : await themedFavicon(original)
+  const { mask, warning: maskWarning } = await prepareMask(original, opaque, multicolor)
+  // Preserve contrast for opaque and multicolor logos in both themes.
+  const faviconSvg = opaque || multicolor ? new Blob([serializeSvg(original.root)], { type: 'image/svg+xml' }) : await themedFavicon(original)
   const entries: ArchiveEntry[] = [
     { name: 'favicon.svg', blob: faviconSvg },
     { name: 'favicon.ico', blob: await makeIco(original) },
     { name: 'mask-icon.svg', blob: new Blob([serializeSvg(mask.root)], { type: 'image/svg+xml' }) },
   ]
 
-  // Two 120px icon entries share the exact same Blob.
-  const rendered = new Map<string, Blob>()
+  // Match the Expert assets: render at full size, keep the SVG alpha and reuse identical sizes.
+  const rendered = new Map<number, Blob>()
   for (const spec of ICON_SPECS) {
-    const key = `${spec.size}:${spec.scale}`
-    let blob = rendered.get(key)
+    let blob = rendered.get(spec.size)
     if (!blob) {
-      blob = await renderPng(original, spec.size, spec.size, spec.scale, ICON_BACKGROUND)
-      rendered.set(key, blob)
+      blob = await renderPng(original, spec.size, spec.size)
+      rendered.set(spec.size, blob)
     }
     entries.push({ name: spec.name, blob })
   }

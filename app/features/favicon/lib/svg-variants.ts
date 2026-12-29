@@ -2,6 +2,25 @@ import type { StaticSvg } from './svg-validation'
 import { serializeSvg, SVG_NS } from './svg-validation'
 
 const VARIANT_FILTER = '--mymedia-variant-filter'
+const DARK_PATH_RULE = '@media (prefers-color-scheme:dark){path{fill:#fff}}'
+
+// Use the conventional rule for simple filled paths. A CSS fill override is
+// unsafe for outlines, transparency encoded in the fill, or complex CSS.
+function canUsePathRule(root: SVGSVGElement): boolean {
+  const paths = [...root.querySelectorAll('path')]
+  if (!paths.length || root.querySelector(':not(path, g, title, desc)')) return false
+  const elements = [root, ...root.querySelectorAll('g, path')]
+  if (elements.some(el => el.hasAttribute('style') || el.hasAttribute('filter') || el.hasAttribute('class')
+    || (el.hasAttribute('stroke') && el.getAttribute('stroke') !== 'none'))) return false
+
+  return paths.every((path) => {
+    let element: Element | null = path
+    while (element && !element.hasAttribute('fill')) element = element.parentElement
+    const fill = element?.getAttribute('fill')?.trim() ?? 'black'
+    return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(fill)
+      || (/^[a-z]+$/i.test(fill) && !/^(?:transparent|currentcolor|inherit|initial|unset|revert)$/i.test(fill) && CSS.supports('color', fill))
+  })
+}
 
 // Resolve an existing root filter in an isolated SVG document only when needed.
 // The sanitizer and local-only SVG policy run before this function. No script
@@ -50,6 +69,13 @@ async function originalRootFilter(svg: StaticSvg): Promise<string> {
 
 export async function themedFavicon(svg: StaticSvg): Promise<Blob> {
   const root = svg.root.cloneNode(true) as SVGSVGElement
+  const style = root.ownerDocument.createElementNS(SVG_NS, 'style')
+  if (canUsePathRule(root)) {
+    style.textContent = DARK_PATH_RULE
+    root.prepend(style)
+    return new Blob([serializeSvg(root)], { type: 'image/svg+xml' })
+  }
+
   const base = await originalRootFilter(svg)
   const dark = [base, 'brightness(0) invert(1)'].filter(Boolean).join(' ')
 
@@ -57,7 +83,6 @@ export async function themedFavicon(svg: StaticSvg): Promise<Blob> {
   // CSS selector structure and inline important fills remain intact.
   root.setAttribute('data-mymedia-theme-root', '')
   root.style.setProperty('filter', `var(${VARIANT_FILTER}, ${base || 'none'})`, 'important')
-  const style = root.ownerDocument.createElementNS(SVG_NS, 'style')
   style.textContent = `@media (prefers-color-scheme:dark){:root{${VARIANT_FILTER}:${dark}!important}}`
   root.prepend(style)
 

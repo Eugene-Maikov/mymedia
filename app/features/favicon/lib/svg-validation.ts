@@ -129,18 +129,25 @@ export function parseStaticSvg(source: string): StaticSvg {
         // The generated variant uses one reserved variable; restore its safe light fallback.
         if (el === root && generatedFilter?.[1]) {
           checkCssValue(generatedFilter[1])
-          temp.setProperty('filter', generatedFilter[1], temp.getPropertyPriority('filter'))
+          if (generatedFilter[1] === 'none') temp.removeProperty('filter')
+          else temp.setProperty('filter', generatedFilter[1], temp.getPropertyPriority('filter'))
         }
         else {
           checkCssValue(attr.value)
         }
-        el.setAttribute('style', cleanDeclarations(temp))
+        const cleanStyle = cleanDeclarations(temp)
+        if (cleanStyle) el.setAttribute('style', cleanStyle)
+        else el.removeAttribute('style')
         continue
       }
       if (!allowedAttrs.has(name) && !presentation.has(name) && !/^aria-[a-z-]+$/.test(name)) invalid(`Неподдерживаемый атрибут SVG: ${name}.`)
       if (presentation.has(name)) checkCssValue(attr.value)
     }
-    if (el.localName === 'style') el.textContent = cleanStyleSheet(el.textContent ?? '')
+    if (el.localName === 'style') {
+      const css = cleanStyleSheet(el.textContent ?? '')
+      if (css) el.textContent = css
+      else el.remove()
+    }
     // Text in SVG must be outlines; nested instructions cannot become active.
     for (const child of Array.from(el.childNodes)) {
       if (child.nodeType === Node.PROCESSING_INSTRUCTION_NODE) child.remove()

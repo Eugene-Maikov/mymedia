@@ -64,7 +64,7 @@ const pngSizes: Record<string, [number, number]> = {
   'preview.png': [1200, 630],
 }
 
-test('favicon package: 12 files, white icon backgrounds, blank name, ICO frames, preview toggle', async ({ page }) => {
+test('favicon package: 12 files, transparent icon backgrounds, blank name, ICO frames, preview toggle', async ({ page }) => {
   await generate(page, svg('<path fill="#DEB16F" d="M20 20H80V80H20Z"/><circle fill="white" cx="50" cy="50" r="15"/>'))
   await expect(page.locator('.favicon-files li')).toHaveCount(11)
   const download = page.waitForEvent('download')
@@ -75,7 +75,7 @@ test('favicon package: 12 files, white icon backgrounds, blank name, ICO frames,
     const bytes = entries.get(filename)!
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     expect([view.getUint32(16), view.getUint32(20)]).toEqual(size)
-    if (filename !== 'preview.png') expect(await getPixel(page, filename, 0, 0)).toEqual([255, 255, 255, 255])
+    if (filename !== 'preview.png') expect((await getPixel(page, filename, 0, 0))[3]).toBe(0)
   }
   const ico = entries.get('favicon.ico')!
   const icoView = new DataView(ico.buffer, ico.byteOffset, ico.byteLength)
@@ -98,6 +98,7 @@ test('separate preview, opaque source, name and navigation', async ({ page }) =>
   expect(await getPixel(page, 'mask-icon.svg', 1, 1)).toEqual([0, 0, 0, 0])
   expect(await getPixel(page, 'mask-icon.svg', 50, 50)).toEqual([0, 0, 0, 255])
   expect(await getPixel(page, 'favicon.svg', 1, 1)).toEqual([34, 68, 102, 255])
+  expect(await getPixel(page, 'apple-touch-icon.png', 0, 0)).toEqual([34, 68, 102, 255])
   await expect(page.locator('.favicon-manifest pre')).toContainText('"name": "Авто Сфера"')
   await page.getByRole('link', { name: 'Конвертер' }).click()
   await expect(page).toHaveURL(/\/$/)
@@ -196,7 +197,7 @@ test('local gradients, use and clipPath survive the SVG security policy', async 
   await generate(page, svg('<defs><linearGradient id="g"><stop offset="0" stop-color="#202020"/><stop offset="1" stop-color="#ff8800"/></linearGradient><clipPath id="clip"><rect x="20" y="20" width="60" height="60"/></clipPath><path id="shape" d="M10 10H90V90H10Z"/></defs><use href="#shape" fill="url(#g)" clip-path="url(#clip)"/>'))
   expect((await getPixel(page, 'favicon.svg', 50, 50))[3]).toBe(255)
   expect((await getPixel(page, 'favicon.svg', 1, 1))[3]).toBe(0)
-  expect(await getPixel(page, 'mask-icon.svg', 50, 50)).toEqual([0, 0, 0, 255])
+  expect(await getPixel(page, 'mask-icon.svg', 50, 50)).toEqual(await getPixel(page, 'favicon.svg', 50, 50))
   expect(await getPixel(page, 'mask-icon.svg', 1, 1)).toEqual([0, 0, 0, 0])
 })
 
@@ -263,4 +264,60 @@ test('shared md breakpoint switches layout at 768px', async ({ page }) => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
     }
   }
+})
+
+test('multicolor mark preserves details and fills the transparent PNG canvas', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await generate(page, svg('<circle cx="50" cy="50" r="50" fill="#e52420"/><path fill="white" d="M35 22H66V33H46V45H62V55H46V67H66V78H35Z"/>'))
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Скачать ZIP' }).click()
+  const entries = await readDownload(await download)
+  expect(entries.size).toBe(12)
+
+  await page.evaluate(() => {
+    document.documentElement.style.colorScheme = 'dark'
+  })
+
+  // A colored circle with a light letter must not become a single black or white dot.
+  for (const filename of ['favicon.svg', 'mask-icon.svg', ...Object.keys(pngSizes).filter(name => name !== 'preview.png')]) {
+    expect((await getPixel(page, filename, 0, 0))[3]).toBe(0)
+    expect(await getPixel(page, filename, 50, 50)).toEqual([255, 255, 255, 255])
+    const edge = await getPixel(page, filename, 50, 1)
+    expect(edge[0]).toBeGreaterThan(215)
+    expect(edge[1]).toBeLessThan(50)
+    expect(edge[2]).toBeLessThan(50)
+    expect(edge[3]).toBe(255)
+  }
+})
+
+test('simple path gets the standard dark media rule only in favicon.svg', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await generate(page, svg('<g fill="#121212"><path d="M20 20H80V80H20Z"/></g>'))
+
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Скачать ZIP' }).click()
+  const entries = await readDownload(await download)
+  const favicon = new TextDecoder().decode(entries.get('favicon.svg'))
+  const mask = new TextDecoder().decode(entries.get('mask-icon.svg'))
+  expect(favicon).toContain('<style>@media (prefers-color-scheme:dark){path{fill:#fff}}</style>')
+  expect(mask).not.toContain('prefers-color-scheme')
+  expect(await getPixel(page, 'favicon.svg', 50, 50)).toEqual([18, 18, 18, 255])
+
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.evaluate(() => {
+    document.documentElement.style.colorScheme = 'dark'
+  })
+  expect(await getPixel(page, 'favicon.svg', 50, 50)).toEqual([255, 255, 255, 255])
+  expect(await getPixel(page, 'favicon.svg', 1, 1)).toEqual([0, 0, 0, 0])
+  expect(await getPixel(page, 'apple-touch-icon.png', 50, 50)).toEqual([18, 18, 18, 255])
+})
+
+test('outline favicon stays an outline in dark mode', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await generate(page, svg('<path fill="none" stroke="#202020" stroke-width="5" d="M20 20H80V80H20Z"/>'))
+  await page.evaluate(() => {
+    document.documentElement.style.colorScheme = 'dark'
+  })
+  expect(await getPixel(page, 'favicon.svg', 50, 50)).toEqual([0, 0, 0, 0])
+  expect(await getPixel(page, 'favicon.svg', 20, 50)).toEqual([255, 255, 255, 255])
 })

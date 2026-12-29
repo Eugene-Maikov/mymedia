@@ -1,21 +1,18 @@
-export const ICON_BACKGROUND = '#ffffff' as const
-
 interface IconSpec {
   name: string
   size: number
-  scale: number
   manifest?: 'any' | 'maskable'
 }
 
 /** Single source of truth for PNG rendering and manifest paths. */
 export const ICON_SPECS: readonly IconSpec[] = [
-  { name: 'apple-touch-icon.png', size: 180, scale: 0.84 },
-  { name: 'apple-touch-icon-120x120.png', size: 120, scale: 0.84 },
-  { name: 'apple-touch-icon-120x120-precomposed.png', size: 120, scale: 0.84 },
-  { name: 'apple-touch-icon-512x512.png', size: 512, scale: 0.84 },
-  { name: 'google-touch-icon.png', size: 512, scale: 0.9, manifest: 'any' },
-  { name: 'maskable_icon_192.png', size: 192, scale: 0.55, manifest: 'maskable' },
-  { name: 'maskable_icon_512.png', size: 512, scale: 0.55, manifest: 'maskable' },
+  { name: 'apple-touch-icon.png', size: 180 },
+  { name: 'apple-touch-icon-120x120.png', size: 120 },
+  { name: 'apple-touch-icon-120x120-precomposed.png', size: 120 },
+  { name: 'apple-touch-icon-512x512.png', size: 512 },
+  { name: 'google-touch-icon.png', size: 512, manifest: 'any' },
+  { name: 'maskable_icon_192.png', size: 192, manifest: 'maskable' },
+  { name: 'maskable_icon_512.png', size: 512, manifest: 'maskable' },
 ]
 
 export function createManifest(name: string) {
