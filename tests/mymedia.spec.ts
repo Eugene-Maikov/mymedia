@@ -319,3 +319,41 @@ test('outline favicon stays an outline in dark mode', async ({ page }) => {
   expect(await getPixel(page, 'favicon.svg', 50, 50)).toEqual([0, 0, 0, 0])
   expect(await getPixel(page, 'favicon.svg', 20, 50)).toEqual([255, 255, 255, 255])
 })
+
+test('page scroll indicator preserves layout between short and long routes', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const indicator = page.locator('.page-scroll-progress')
+  await expect(indicator).toHaveClass(/page-scroll-progress--ready/)
+  await expect(page.locator('html')).toHaveCSS('scrollbar-width', 'none')
+  const layout = () => page.evaluate(() => {
+    const header = document.querySelector('.site-header__inner')!.getBoundingClientRect()
+    const content = document.querySelector('.workspace')!.getBoundingClientRect()
+    return [document.documentElement.clientWidth, header.x, header.width, content.x, content.width]
+  })
+  const short = await layout()
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBeTruthy()
+
+  await page.getByRole('link', { name: 'Resize', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Resize', exact: true })).toBeVisible()
+  const input = page.locator('.dropzone input')
+  await expect(input).toBeEnabled()
+  await input.setInputFiles(Array.from({ length: 28 }, (_, index) => ({
+    name: `photo-${index}.jpg`, mimeType: 'image/jpeg', buffer: Buffer.from('test'),
+  })))
+  await expect(page.locator('.resize-list__row')).toHaveCount(28)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBeTruthy()
+  expect(await layout()).toEqual(short)
+  await expect(indicator).toHaveCSS('transform', 'matrix(1, 0, 0, 0, 0, 0)')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(indicator).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
+  await page.getByRole('link', { name: 'Конвертер', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'JPG и PNG в WebP' })).toBeVisible()
+  expect(await layout()).toEqual(short)
+  await expect(indicator).toHaveCSS('transform', 'matrix(1, 0, 0, 0, 0, 0)')
+
+  await page.setViewportSize({ width: 390, height: 700 })
+  await expect(indicator).toHaveCSS('display', 'none')
+  await expect(page.locator('html')).toHaveCSS('scrollbar-width', 'auto')
+})

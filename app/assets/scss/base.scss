@@ -9,6 +9,23 @@
   font-synthesis: none;
 }
 
+@include desktop-scroll {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  @supports selector(html:has(.page-scroll-progress)) {
+    html:has(.page-scroll-progress) {
+      scrollbar-gutter: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
+}
+
 *,
 *::before,
 *::after {
