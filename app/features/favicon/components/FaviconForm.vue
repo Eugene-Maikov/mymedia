@@ -48,7 +48,7 @@ function selectedFile(event: Event) {
     </div>
 
     <label class="favicon-field">
-      <span class="favicon-field__label">Название автосалона <span class="favicon-field__optional">необязательно</span></span>
+      <span class="favicon-field__label">Название автосалона <span class="favicon-field__optional">Для manifest.json (необязательно)</span></span>
       <input
         v-model="dealerName"
         type="text"
